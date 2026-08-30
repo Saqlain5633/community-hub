@@ -1,36 +1,121 @@
 import React from 'react';
-import { mockCommunity } from '../data/mockData';
+import type { Community } from '../types/index';
 
-export const CommunityList: React.FC = () => {
-    return (
-        <div style={{ padding: '20px', fontFamily: 'sans-serif' }}>
-            <h1>Community Hubs</h1>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '20px' }}>
-                <div style={{ border: '1px solid #ccc', borderRadius: '8px', padding: '16px', boxShadow: '0 4px 8px rgba(0, 0, 0, 0.1)' }}>
-                    {mockCommunity.map((community) => (
-                        <div key={community.id} style={{
-                            border: '1px solid #ddd',
-                            borderRadius: '8px',
-                            padding: '16px',
-                            boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
-                            backgroundColor: '#fff',
-                        }}>
-                            <h2 style={{ marginTop: 0, fontSize: '1.25rem', color: '#1a1a1a' }}>
-                                {community.name}
-                            </h2>
-                            <p style={{ color: '#555', fontSize: '0.95rem', lineHeight: '1.4' }}>
-                                {community.description}
-                            </p>
-                            <div style={{ fontSize: '0.8rem', color: '#888', marginTop: '12px' }}>
-                                Created on: {community.createdAt}
-                            </div>
-
-                        </div>
-
-
-                    ))}
-                </div>
-            </div>
-        </div>
-    )
+interface CommunityListProps {
+  communities: Community[];
+  onDeleteCommunity: (id: string) => void;
+  onSelectCommunity: (id: string) => void;
 }
+
+export const CommunityList: React.FC<CommunityListProps> = ({
+  communities,
+  onDeleteCommunity,
+  onSelectCommunity,
+}) => {
+  if (communities.length === 0) {
+    return <p style={{ textAlign: 'center', color: '#666' }}>No communities found.</p>;
+  }
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      {communities.map((item) => (
+        <div
+          key={item.id}
+          style={{
+            border: '1px solid #e0e0e0',
+            borderRadius: '8px',
+            padding: '16px',
+            backgroundColor: '#fff',
+            boxShadow: '0 2px 4px rgba(0,0,0,0.05)',
+          }}
+        >
+          {/* Card Header */}
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'flex-start',
+              gap: '12px',
+            }}
+          >
+            <div style={{ flex: 1 }}>
+              <h3 style={{ margin: '0 0 6px 0', fontSize: '1.15rem', wordBreak: 'break-word' }}>
+                {item.name}
+              </h3>
+              <span
+                style={{
+                  display: 'inline-block',
+                  backgroundColor: '#e9ecef',
+                  color: '#495057',
+                  fontSize: '0.75rem',
+                  fontWeight: '600',
+                  padding: '4px 8px',
+                  borderRadius: '12px',
+                  marginBottom: '10px',
+                }}
+              >
+                {item.category || 'General'}
+              </span>
+            </div>
+
+            <button
+              onClick={() => onDeleteCommunity(item.id)}
+              style={{
+                backgroundColor: 'transparent',
+                border: 'none',
+                color: '#dc3545',
+                cursor: 'pointer',
+                fontSize: '0.85rem',
+                padding: '4px 8px',
+              }}
+            >
+              Delete
+            </button>
+          </div>
+
+          <p style={{ margin: '0 0 16px 0', color: '#555', fontSize: '0.95rem', wordBreak: 'break-word' }}>
+            {item.description}
+          </p>
+
+          {/* Card Footer - Flex wraps automatically on small mobile screens */}
+          <div
+            style={{
+              display: 'flex',
+              flexWrap: 'wrap',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              gap: '12px',
+              fontSize: '0.8rem',
+              color: '#888',
+              borderTop: '1px solid #f0f0f0',
+              paddingTop: '12px',
+            }}
+          >
+            <div>
+              <span>Created by: {item.creatorID || 'Anonymous'}</span> •{' '}
+              <span>{new Date(item.createdAt).toLocaleDateString()}</span>
+            </div>
+
+            <button
+              onClick={() => onSelectCommunity(item.id)}
+              style={{
+                backgroundColor: '#28a745',
+                color: '#fff',
+                border: 'none',
+                borderRadius: '4px',
+                padding: '8px 14px',
+                cursor: 'pointer',
+                fontWeight: 'bold',
+                fontSize: '0.85rem',
+                width: '100%',
+                maxWidth: '160px',
+              }}
+            >
+              View Dashboard
+            </button>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+};
